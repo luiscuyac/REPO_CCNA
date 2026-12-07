@@ -76,7 +76,7 @@ password cisco
 login
 
 line vty 0 4
-password cisco
+password cisco123
 login
 transport input ssh
 
@@ -125,7 +125,7 @@ password cisco
 login
 
 line vty 0 4
-password cisco
+password cisco123
 login
 transport input ssh
 
@@ -167,7 +167,7 @@ password cisco
 login
 
 line vty 0 4
-password cisco
+password cisco123
 login
 transport input ssh
 

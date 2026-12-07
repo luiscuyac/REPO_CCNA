@@ -90,7 +90,6 @@ ipconfig /release6 + ipconfig /renew6   ← para forzar renovación rápida
 Notas importantes sobre Packet Tracer (2025)
 - El binding suele estar vacío aunque todo funcione.
 - El contador "in use" en "show ipv6 dhcp pool" sube (esa es la prueba real).
-- En Stateful el gateway aparece como link-local (bug conocido de PT).
 - En routers reales y en GNS3 todo sale perfecto (gateway global y binding lleno).
 
 CONCLUSIÓN
@@ -101,5 +100,3 @@ Se domina completamente:
 - Stateless DHCPv6 (flags M=0 O=1)
 - Stateful DHCPv6 (flag M=1)
 - Diferencias reales de comportamiento y verificación
-
-Este laboratorio es uno de los más exigidos en el CCNA 200-301 v1.1 y está listo para el examen.

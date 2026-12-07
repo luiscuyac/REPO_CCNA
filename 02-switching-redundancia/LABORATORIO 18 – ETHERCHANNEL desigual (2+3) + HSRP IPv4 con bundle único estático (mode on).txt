@@ -35,7 +35,7 @@ interface range FastEthernet0/1 - 5
 
 R1 (HSRP Active – priority 110)
 
-ciscointerface Port-channel 1
+interface Port-channel 1
  description LAN principal - HSRP Active
  ip address 192.168.10.1 255.255.255.0
  standby 10 ip 192.168.10.254
@@ -50,7 +50,7 @@ interface range GigabitEthernet0/0 - 1
 
 R2 (HSRP Standby – priority 100)
 
-ciscointerface Port-channel 1
+interface Port-channel 1
  description LAN principal - HSRP Standby
  ip address 192.168.10.2 255.255.255.0
  standby 10 ip 192.168.10.254
@@ -65,9 +65,14 @@ interface range GigabitEthernet0/0 - 2
 Trucos y bugs del 2911 en Packet Tracer (OBLIGATORIO saberlos)
 
 El 2911 NO acepta channel-group X mode active → solo mode on o nada
-Tras reload el Port-channel 1 puede quedar down/down aunque los miembros estén up
-Solución: recrear en este orden exacto:textno interface Port-channel 1
-interface Port-channel 1 → IP + HSRP + no shutdown
-channel-group X mode on en los puertos físicos
-El switch debe estar también en mode on (no LACP)
-El Port-channel del switch debe estar en switchport access vlan 10 (si no, la PC no llega)
+
+Tras cerrar/recargar Packet Tracer, Port-channel 1 puede quedar down/down aunque los puertos físicos estén up.
+
+Solución (en este orden):
+1. no interface Port-channel 1
+2. interface Port-channel 1 → configurar IP + HSRP + no shutdown
+3. Interfaces físicas → aplicar channel-group X mode on (y no shutdown si hace falta)
+
+A tener en cuenta:
+- Ambos extremos (router y switch) deben usar mode on (no LACP).
+- En el switch, el Port-channel debe tener switchport access vlan 10 para que llegue el PC.
