@@ -41,7 +41,7 @@ allowed vlan 10,20,30,40
 
 CONFIGURACIÓN RELEVANTE
 
-ciscointerface range FastEthernet0/1 - 4
+interface range FastEthernet0/1 - 4
  description PUERTO USUARIO -PORT SECURITY
  switchport access vlan X
  switchport mode access

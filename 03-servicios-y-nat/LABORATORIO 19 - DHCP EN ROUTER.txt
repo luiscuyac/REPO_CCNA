@@ -108,7 +108,7 @@ domain-name produccion.com
 (7) Asignar IP a la interfaz que sirve DHCP
 interface g0/0
 ip address 192.168.10.1 255.255.255.0
-no shut
+no shutdown
 
 RESULTADO:
 Los equipos de la LAN reciben IP automáticamente y el router funciona como servidor DHCP en la red 192.168.10.0/24.

@@ -7,7 +7,7 @@ ISP → R1 (Gi0/1 – 200.200.200.2/30)
 R1 (Gi0/0 – 192.168.10.1/24) → Switch → SERVIDOR + PC1 + PC2
 
 Objetivo:
-Dominar los tres tipos de NAT más usados y rentables:
+Dominar los tres tipos de NAT más usados:
 
 NAT estático (servidor siempre visible)
 PAT overload con interfaz (95 % de pymes)
@@ -21,8 +21,8 @@ PC2 → 192.168.10.30 / Gateway 192.168.10.1
 WAN R1 → 200.200.200.2/30
 ISP → 200.200.200.1/30
 
-Configuración del router R1 (la que dejas guardada y facturas)
-ciscoenable
+Configuración del router R1
+enable
 configure terminal
 hostname R1
 no ip domain-lookup
@@ -52,7 +52,7 @@ ip nat inside source static 192.168.10.10 200.200.200.10
 ip nat pool PUBLIC 200.200.200.20 200.200.200.25 netmask 255.255.255.0
 ip nat inside source list 1 pool PUBLIC overload
 
-! === PAT POR INTERFAZ (el clasico de pymes) - COMENTADO, listo en 10 segundos ===
+! === PAT POR INTERFAZ (el clásico en pymes) ===
 ! no ip nat inside source list 1 pool PUBLIC overload
 ! ip nat inside source list 1 interface GigabitEthernet0/1 overload
 
@@ -67,19 +67,17 @@ line vty 0 4
 end
 copy running-config startup-config
 
-Configuración del router ISP (solo para que PT muestre traducciones)
-cisco
-
+Configuración del router ISP (solo para que PT muestre traducciones) cisco
 interface GigabitEthernet0/0
  ip address 200.200.200.1 255.255.255.252
  no shutdown
 ip route 0.0.0.0 0.0.0.0 GigabitEthernet0/0   ! simula Internet
 Pruebas de conectividad y verificación
-ciscoR1# show ip nat translations
+R1# show ip nat translations
 Pro Inside global      Inside local       Outside local      Outside global
 --- 200.200.200.10      192.168.10.10      ---                ---        ← estático
 icmp 200.200.200.20:xxx 192.168.10.20:xxx 8.8.8.8:xxx       8.8.8.8:xxx   ← pool funcionando
-ciscoR1# show ip nat statistics
+R1# show ip nat statistics
 Hits: XXXX  Misses: XX
 Resultado esperado
 

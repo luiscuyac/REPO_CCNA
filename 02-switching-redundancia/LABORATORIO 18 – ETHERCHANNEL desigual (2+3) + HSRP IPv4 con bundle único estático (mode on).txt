@@ -36,7 +36,7 @@ interface range FastEthernet0/1 - 5
 R1 (HSRP Active – priority 110)
 
 interface Port-channel 1
- description LAN principal - HSRP Active
+ description LAN_PRINCIPAL
  ip address 192.168.10.1 255.255.255.0
  standby 10 ip 192.168.10.254
  standby 10 priority 110

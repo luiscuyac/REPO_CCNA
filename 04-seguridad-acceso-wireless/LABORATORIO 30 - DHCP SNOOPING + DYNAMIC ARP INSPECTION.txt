@@ -10,12 +10,12 @@ DISPOSITIVOS:
 - LAPTOP-ROGUE (VLAN 10, Usado para pruebas de ataque)
 
 OBJETIVOS DEL LABORATORIO:
-1.  Implementar dos VLANs (VLAN 10: GERENCIA, VLAN 20: RRHH) con enrutamiento Inter-VLAN a través de interfaces físicas separadas.
-2.  Configurar el servicio DHCP en el router para ambas VLANs.
-3.  Implementar la seguridad de Capa 2 (L2):
-    - DHCP Snooping: Prevenir servidores DHCP no autorizados.
-    - Dynamic ARP Inspection (DAI): Prevenir ataques ARP Spoofing.
-    - BPDU Guard y PortFast: Proteger los puertos de acceso de usuario.
+1. Implementar dos VLANs (VLAN 10: GERENCIA, VLAN 20: RRHH) con enrutamiento Inter-VLAN a través de interfaces físicas separadas.
+2. Configurar el servicio DHCP en el router para ambas VLANs.
+3. Implementar la seguridad de Capa 2 (L2):
+   - DHCP Snooping: Prevenir servidores DHCP no autorizados.
+   - Dynamic ARP Inspection (DAI): Prevenir ataques ARP Spoofing.
+   - BPDU Guard y PortFast: Proteger los puertos de acceso de usuario.
 
 ============================================================
 CONFIGURACION DE DISPOSITIVOS
@@ -25,32 +25,39 @@ CONFIGURACION DE DISPOSITIVOS
 - Interfaz G0/0/0: 192.168.10.1/24 (Gateway VLAN 10)
 - Interfaz G0/0/1: 192.168.20.1/24 (Gateway VLAN 20)
 - MAC G0/0/0 (VLAN 10): 0060.5c6e.4a01
+- Exclusiones DHCP: 192.168.10.1-10 y 192.168.20.1-10
 - Pools DHCP: GERENCIA (192.168.10.x) y RRHH (192.168.20.x).
 
 --- CONFIGURACION SW1-SECURITY (VLANs Y L2 SECURITY) ---
 - Puertos Trusted (Confiables) para DHCP Snooping y DAI: GigabitEthernet0/1 y G0/2 (enlaces al Router).
 - Puertos Untrusted (No Confiables): F0/1, F0/2, F0/3.
 - Seguridad implementada:
-    - spanning-tree portfast/bpduguard enable (en F0/1, F0/2, F0/3)
-    - ip dhcp snooping trust/ip arp inspection trust (en G0/1, G0/2)
-    - ip dhcp snooping vlan 10,20 y ip arp inspection vlan 10,20 (Activacion)
+  - spanning-tree portfast / bpduguard enable (en F0/1, F0/2, F0/3)
+  - ip dhcp snooping trust / ip arp inspection trust (en G0/1, G0/2)
+  - ip dhcp snooping vlan 10,20
+  - no ip dhcp snooping information option   <-- CLAVE (Desactiva Option 82)
+  - ip dhcp snooping
+  - ip arp inspection vlan 10,20
 
 ============================================================
-FALLO CRITICO Y CONCLUSION FINAL DE PACKET TRACER
+ACTUALIZACION: CAUSA RAIZ Y SOLUCION VERIFICADA (DIC 2026)
 ============================================================
 
-Este laboratorio NO ES FUNCIONAL en esta versión de Cisco Packet Tracer (PT) debido a fallos irresolubles en la simulación de las funciones de seguridad de Capa 2 (L2).
+Tras volver a probar este laboratorio en la nueva versión de Cisco Packet Tracer, se comprobó que DHCP Snooping SÍ es funcional y que el bloqueo de asignación de IP no se debía a un fallo general de `ip dhcp snooping`, sino a la inserción de **Option 82** (`ip dhcp snooping information option`).
 
-1. FALLO DE DHCP SNOOPING:
-   - El comando "ip dhcp snooping" es defectuoso. Al activarse, bloquea todo el tráfico DHCP legítimo proveniente del router (puertos TRUSTED).
-   - CONSECUENCIA: Los hosts pierden la conectividad y la Tabla de Asignaciones (Binding Database) queda VACÍA.
+1. CAUSA DEL BLOQUEO:
+   - Con `ip dhcp snooping information option` habilitado (Option 82), `R-DHCP` deja de completar la asignación DHCP hacia los clientes y la tabla de binding permanece vacía.
+   - Al desactivarlo con `no ip dhcp snooping information option`, los paquetes DHCP se cursan correctamente.
 
-2. FALLO DE LAS SOLUCIONES MANUALES:
-   - Dado que la Tabla de Asignaciones es necesaria para DAI, se intentaron dos soluciones manuales, las cuales fallaron debido a las limitaciones del simulador:
-     a) **Asignaciones Estáticas:** El comando 'ip dhcp snooping binding [parámetros]' está CAPADO en el simulador y rechaza la sintaxis correcta.
-     b) **ARP ACL Estática:** Esta técnica (que no depende de Snooping) también puede fallar debido a la implementación limitada de DAI en PT.
+2. VERIFICACION DE LA TABLA DE BINDING (`show ip dhcp snooping binding`):
+   - Total number of bindings: 3
+     * 00:E0:B0:89:28:4B -> 192.168.10.11 (VLAN 10, Fa0/1, Lease 86400s)
+     * 00:10:11:C5:9E:C1 -> 192.168.10.12 (VLAN 10, Fa0/3, Lease 86400s)
+     * 00:60:3E:2C:B3:91 -> 192.168.20.11 (VLAN 20, Fa0/2, Lease 86400s)
+
+3. PRUEBA INVERSA CONFIRMADA:
+   - Al reactivar `ip dhcp snooping information option`, los clientes vuelven a quedarse sin asignación DHCP.
+   - Al dejar `no ip dhcp snooping information option`, la asignación y el binding vuelven a funcionar.
 
 CONCLUSION FINAL:
-La configuración de R-DHCP y SW1-SECURITY es **técnicamente CORRECTA y cumple con los estándares de Cisco IOS**. El problema es un fallo de software del simulador.
-
-Para validar y probar la funcionalidad completa y la sinergia entre DHCP Snooping y DAI, es **IMPRESCINDIBLE** utilizar un simulador avanzado que use imágenes reales de Cisco IOS (como **GNS3** o **EVE-NG**) o hardware de red físico.
+La configuración de R-DHCP y SW1-SECURITY es **técnicamente CORRECTA y FUNCIONAL** en esta versión de Packet Tracer al deshabilitar Option 82 (`no ip dhcp snooping information option`). La tabla de binding ya se puebla correctamente, quedando lista para continuar validando el comportamiento de Dynamic ARP Inspection (DAI).
