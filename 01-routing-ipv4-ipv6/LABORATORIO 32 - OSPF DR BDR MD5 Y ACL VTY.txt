@@ -1,0 +1,64 @@
+================================================================================
+LABORATORIO 32 - OSPF DR BDR MD5 Y ACL VTY
+================================================================================
+
+ESTADO DEL LABORATORIO
+- Sin bugs: todo funciona segun lo esperado (adyacencias FULL, rutas OSPF,
+  SSHv2 y filtrado por ACL-VTY-MGMT).
+- Objetivo principal: eleccion y validacion de DR y BDR en OSPF Area 0 con
+  autenticacion MD5.
+- Credenciales sencillas: las contrasenas y claves de laboratorio (por ejemplo
+  cisco123 / key 1) se usan unicamente por practicidad; no aplicar en
+  produccion.
+- Switch troncal sin securizar: SW1 (enlace de transito 10.0.0.0/29) no se
+  endurece en este laboratorio (sin VLAN dedicada de gestion, port-security,
+  DHCP snooping ni DAI). Un PC conectado directamente al switch con IP del
+  rango 10.0.0.0/29 puede acceder por SSH a los tres routers, tanto por L2
+  como por la regla permit 10.0.0.0 0.0.0.7 de ACL-VTY-MGMT.
+
+--------------------------------------------------------------------------------
+TOPOLOGIA Y DIRECCIONAMIENTO
+--------------------------------------------------------------------------------
+Enlace troncal / transito (OSPF Area 0, Gi0/0/0 en R1, R2 y R3):
+- Subred: 10.0.0.0/29
+- R1: 10.0.0.1 | Loopback0: 1.1.1.1/32 | Prioridad: 10 (DR)
+- R2: 10.0.0.2 | Loopback0: 2.2.2.2/32 | Prioridad: 5  (BDR)
+- R3: 10.0.0.3 | Loopback0: 3.3.3.3/32 | Prioridad: default (1)
+
+LANs y hosts (Gi0/0/1 en cada router; todas las PC usan la IP .2):
+- R1: 192.168.1.1/24  -> PC1: 192.168.1.2/24
+- R2: 192.168.0.1/24  -> PC2: 192.168.0.2/24
+- R3: 172.16.0.1/24   -> PC3: 172.16.0.2/24
+
+--------------------------------------------------------------------------------
+ENFASIS: ELECCION DR / BDR Y OSPF MD5
+--------------------------------------------------------------------------------
+- R1 actua como DR (prioridad 10, RID 1.1.1.1).
+- R2 actua como BDR (prioridad 5, RID 2.2.2.2).
+- R3 queda como DROTHER (prioridad por defecto 1, RID 3.3.3.3).
+- Autenticacion OSPF MD5 habilitada (key 1) en el enlace Area 0.
+- Convergencia simetrica verificada: R1, R2 y R3 aprenden las tres LANs
+  (192.168.1.0/24, 192.168.0.0/24 y 172.16.0.0/24) con coste [110/2] via
+  10.0.0.x. Las Loopback0 permanecen locales (C) si no se anuncian.
+
+--------------------------------------------------------------------------------
+SEGURIDAD DE GESTION (SSHv2 + ACL-VTY-MGMT)
+--------------------------------------------------------------------------------
+- Usuario local: admin (priv 15), SSHv2 activo, banner de advertencia.
+- ACL estandar ACL-VTY-MGMT aplicada en line vty 0 4 (evalua IP de origen):
+  * permit <LAN propia>/24
+  * permit 10.0.0.0 0.0.0.7
+  * deny any
+- Comportamiento esperado: ping funciona entre redes con rutas OSPF, pero
+  SSH desde otras LANs es rechazado (% Connection refused by remote host) y
+  queda reflejado en los contadores de deny any.
+
+--------------------------------------------------------------------------------
+COMANDOS DE VERIFICACION
+--------------------------------------------------------------------------------
+show ip ospf neighbor
+show ip ospf interface GigabitEthernet0/0/0
+show ip route
+show ip access-lists ACL-VTY-MGMT
+show ip ssh
+show users
