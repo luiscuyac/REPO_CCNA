@@ -1,0 +1,101 @@
+LABORATORIO: SEGMENTACION VLAN, AAA CON TACACS+ (FALLBACK LOCAL) Y RADIUS/WPA2 EN WLC
+Archivo Packet Tracer: SEGMENTACION_VLAN_RADIUS_TACACS+.pkt
+
+NOTA DE SEGURIDAD:
+Las credenciales, contrasenas y claves compartidas usadas en este laboratorio
+(TACACSLAB123, RADIUSLAB123, Pass1234, cisco123) son simples y de ejemplo
+por practicidad didactica. No deben reutilizarse en entornos reales ni en produccion.
+
+------------------------------------------------------------------------
+1. TOPOLOGIA Y DIRECCIONAMIENTO
+------------------------------------------------------------------------
+
+VLAN 10 (Ventas):
+- PC1: 192.168.10.2/24
+- PC2: 192.168.10.3/24
+
+VLAN 20 (IT):
+- PC3: 192.168.20.2/24
+- PC4: 192.168.20.3/24
+
+VLAN 30 (Gestion / AAA / Wireless - 192.168.30.0/24):
+- Server1 (AAA TACACS+ / RADIUS): 192.168.30.10/24 (puerto RADIUS 1645)
+- SW1 (SVI Vlan30): 192.168.30.251/24
+- SW2 (SVI Vlan30): 192.168.30.252/24
+- WLC1 (Management): 192.168.30.5/24
+- LAP1 (Light Weight Access Point1): 192.168.30.200/24 (CAPWAP -> 192.168.30.5)
+- Laptop_Gestion: 192.168.30.250/24
+- Laptop1 (Wireless0 - DHCP): 192.168.30.202/24 (GW: 192.168.30.254)
+
+VLAN 555 (Blackhole):
+- Puertos no utilizados asignados y apagados (shutdown)
+
+VLAN 999 (Nativa):
+- VLAN nativa en enlaces troncales GigabitEthernet0/1 (allowed vlan 10,20,30)
+
+------------------------------------------------------------------------
+2. CONFIGURACION CLAVE
+------------------------------------------------------------------------
+
+Capa 2 (SW1 y SW2):
+- Spanning-tree mode PVST+
+- Portfast y bpduguard enable en puertos de acceso
+- Enlace troncal Gi0/1 con native vlan 999 y allowed vlan 10,20,30
+- Puertos sin uso en VLAN 555 y en estado shutdown
+
+AAA / TACACS+ y SSH (SW1 y SW2):
+- aaa new-model
+- tacacs-server host 192.168.30.10 key TACACSLAB123
+- aaa authentication login default group tacacs+ local
+- aaa authorization exec default group tacacs+ local
+- ip ssh version 2
+- no ip domain-lookup
+- ip domain-name lab.radius.tacacs
+- line vty 0 4: transport input ssh, logging synchronous (sin login local)
+- line vty 5 15: transport input none
+
+Respaldo local y privilegios:
+- enable secret: cisco123
+- Usuario local: admin / cisco123
+
+RADIUS / WPA2 (Server1 y WLC1):
+- Server1 (Services > AAA): On, puerto RADIUS 1645
+  - Cliente 1: 192.168.30.251 (Tacacs, key: TACACSLAB123)
+  - Cliente 2: 192.168.30.252 (Tacacs, key: TACACSLAB123)
+  - Cliente 3: 192.168.30.5 (Radius, key: RADIUSLAB123)
+  - Usuarios: netadmin / Pass1234, user_wifi / Pass1234
+- WLC1 (WLAN WIFI_BUSINESS):
+  - VLAN 30, SSID: WIFI_BUSINESS
+  - Autenticacion: WPA2, cifrado AES
+  - Servidor RADIUS: 192.168.30.10, Shared Secret: RADIUSLAB123
+- Laptop1 (Wireless0):
+  - SSID: WIFI_BUSINESS, WPA2, AES
+  - User ID: user_wifi / Pass1234
+  - IP por DHCP: 192.168.30.202/24
+
+------------------------------------------------------------------------
+3. PRUEBAS REALIZADAS
+------------------------------------------------------------------------
+
+1. Acceso SSH con TACACS+ (Server1 activo):
+   - ssh -l netadmin 192.168.30.251 (SW1) -> OK (escalada con enable)
+   - ssh -l netadmin 192.168.30.252 (SW2) -> OK (escalada con enable)
+2. Caida de Server1 y fallback local:
+   - ssh -l admin 192.168.30.251 y .252 -> OK (acceso local + enable)
+3. Restauracion de TACACS+:
+   - Al reactivar AAA en Server1, netadmin vuelve a autenticar sin cambios
+4. Integracion Wireless / RADIUS:
+   - LAP1 conectado por CAPWAP a WLC1 (Online en default-group)
+   - Laptop1 autenticado en WIFI_BUSINESS con user_wifi y obteniendo IP por DHCP
+
+------------------------------------------------------------------------
+4. NOTAS Y LIMITACIONES DE PACKET TRACER
+------------------------------------------------------------------------
+
+- Con aaa new-model activo en switches 2960 (IOS 15.0) dentro de Packet Tracer,
+  show running-config omite visualmente "privilege 15" en username y
+  "exec-timeout" en line vty, sin afectar al funcionamiento de la autenticacion
+  ni del fallback local.
+- Con AAA habilitado, no se admite "login local" dentro de las lineas VTY;
+  el control se realiza mediante las listas de metodos AAA.
+- Configuracion guardada en NVRAM con copy runn start en SW1 y SW2.
