@@ -71,7 +71,7 @@ RADIUS / WPA2 (Server1 y WLC1):
 - Laptop1 (Wireless0):
   - SSID: WIFI_BUSINESS, WPA2, AES
   - User ID: user_wifi / Pass1234
-  - IP por DHCP: 192.168.30.202/24
+  - IP por DHCP: 192.168.30.200-209
 
 ------------------------------------------------------------------------
 3. PRUEBAS REALIZADAS
