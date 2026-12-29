@@ -3,13 +3,13 @@ LABORATORIO 32 - OSPF DR BDR MD5 Y ACL VTY
 ================================================================================
 
 ESTADO DEL LABORATORIO
-- Sin bugs: todo funciona segun lo esperado (adyacencias FULL, rutas OSPF,
+- Sin bugs: todo funciona según lo esperado (adyacencias FULL, rutas OSPF,
   SSHv2 y filtrado por ACL-VTY-MGMT).
-- Objetivo principal: eleccion y validacion de DR y BDR en OSPF Area 0 con
-  autenticacion MD5.
-- Credenciales sencillas: las contrasenas y claves de laboratorio (por ejemplo
+- Objetivo principal: elección y validación de DR y BDR en OSPF Area 0 con
+  autenticación MD5.
+- Credenciales sencillas: las contraseñas y claves de laboratorio (por ejemplo
   cisco123 / key 1) se usan unicamente por practicidad; no aplicar en
-  produccion.
+  producción.
 - Switch troncal sin securizar: SW1 (enlace de transito 10.0.0.0/29) no se
   endurece en este laboratorio (sin VLAN dedicada de gestion, port-security,
   DHCP snooping ni DAI). Un PC conectado directamente al switch con IP del
@@ -17,7 +17,7 @@ ESTADO DEL LABORATORIO
   como por la regla permit 10.0.0.0 0.0.0.7 de ACL-VTY-MGMT.
 
 --------------------------------------------------------------------------------
-TOPOLOGIA Y DIRECCIONAMIENTO
+TOPOLOGÍA Y DIRECCIONAMIENTO
 --------------------------------------------------------------------------------
 Enlace troncal / transito (OSPF Area 0, Gi0/0/0 en R1, R2 y R3):
 - Subred: 10.0.0.0/29
@@ -36,7 +36,7 @@ ENFASIS: ELECCION DR / BDR Y OSPF MD5
 - R1 actua como DR (prioridad 10, RID 1.1.1.1).
 - R2 actua como BDR (prioridad 5, RID 2.2.2.2).
 - R3 queda como DROTHER (prioridad por defecto 1, RID 3.3.3.3).
-- Autenticacion OSPF MD5 habilitada (key 1) en el enlace Area 0.
+- Autenticación OSPF MD5 habilitada (key 1) en el enlace Area 0.
 - Convergencia simetrica verificada: R1, R2 y R3 aprenden las tres LANs
   (192.168.1.0/24, 192.168.0.0/24 y 172.16.0.0/24) con coste [110/2] via
   10.0.0.x. Las Loopback0 permanecen locales (C) si no se anuncian.

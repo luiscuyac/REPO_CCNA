@@ -1,13 +1,13 @@
-LABORATORIO: SEGMENTACION VLAN, AAA CON TACACS+ (FALLBACK LOCAL) Y RADIUS/WPA2 EN WLC
-Archivo Packet Tracer: SEGMENTACION_VLAN_RADIUS_TACACS+.pkt
+LABORATORIO: SEGMENTACIÓN VLAN, AAA CON TACACS+ (FALLBACK LOCAL) Y RADIUS/WPA2 EN WLC
+Archivo Packet Tracer: SEGMENTACIÓN_VLAN_RADIUS_TACACS+.pkt
 
 NOTA DE SEGURIDAD:
-Las credenciales, contrasenas y claves compartidas usadas en este laboratorio
+Las credenciales, contraseñas y claves compartidas usadas en este laboratorio
 (TACACSLAB123, RADIUSLAB123, Pass1234, cisco123) son simples y de ejemplo
-por practicidad didactica. No deben reutilizarse en entornos reales ni en produccion.
+por practicidad didáctica. No deben reutilizarse en entornos reales ni en producción.
 
 ------------------------------------------------------------------------
-1. TOPOLOGIA Y DIRECCIONAMIENTO
+1. TOPOLOGÍA Y DIRECCIONAMIENTO
 ------------------------------------------------------------------------
 
 VLAN 10 (Ventas):
@@ -80,11 +80,11 @@ RADIUS / WPA2 (Server1 y WLC1):
 1. Acceso SSH con TACACS+ (Server1 activo):
    - ssh -l netadmin 192.168.30.251 (SW1) -> OK (escalada con enable)
    - ssh -l netadmin 192.168.30.252 (SW2) -> OK (escalada con enable)
-2. Caida de Server1 y fallback local:
+2. Caída de Server1 y fallback local:
    - ssh -l admin 192.168.30.251 y .252 -> OK (acceso local + enable)
-3. Restauracion de TACACS+:
+3. Restauración de TACACS+:
    - Al reactivar AAA en Server1, netadmin vuelve a autenticar sin cambios
-4. Integracion Wireless / RADIUS:
+4. Integración Wireless / RADIUS:
    - LAP1 conectado por CAPWAP a WLC1 (Online en default-group)
    - Laptop1 autenticado en WIFI_BUSINESS con user_wifi y obteniendo IP por DHCP
 
@@ -94,8 +94,8 @@ RADIUS / WPA2 (Server1 y WLC1):
 
 - Con aaa new-model activo en switches 2960 (IOS 15.0) dentro de Packet Tracer,
   show running-config omite visualmente "privilege 15" en username y
-  "exec-timeout" en line vty, sin afectar al funcionamiento de la autenticacion
+  "exec-timeout" en line vty, sin afectar al funcionamiento de la autenticación
   ni del fallback local.
-- Con AAA habilitado, no se admite "login local" dentro de las lineas VTY;
+- Con AAA habilitado, no se admite "login local" dentro de las líneas VTY;
   el control se realiza mediante las listas de metodos AAA.
-- Configuracion guardada en NVRAM con copy runn start en SW1 y SW2.
+- Configuración guardada en NVRAM con copy runn start en SW1 y SW2.
